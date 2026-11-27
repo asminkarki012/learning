@@ -185,28 +185,27 @@ class PUCTNode:
             ].prior_prob + EPSILON * dirichlet_noise[child_idx]
             self.children[child_idx].prior_prob = prior_prob.item()
 
-    def best_action(self, simulations_number=10, is_training=False, move_count=0):
-        for sim_idx in range(simulations_number):
-            if not self.children and not self.is_terminal_node():
-                self.expand()
+    def best_action(self, simulations_number=10, is_training=False, temperature=0):
 
-            # accn to paper dirichlet noise is added after root expand for first sim
-            # This helps the search explore different moves.
-            if sim_idx == 0 and is_training and self.children:
-                self.add_dirichlet_noise()
+        if not self.children and not self.is_terminal_node():
+            self.expand()
 
+        # accn to paper dirichlet noise is added after initial root expand
+        # This helps the search explore different moves.
+        if is_training and self.children:
+            self.add_dirichlet_noise()
+
+        for _ in range(simulations_number):
             selected_node = self.tree_policy()
             reward = selected_node.evaluate()
             selected_node.backpropagate(reward)
 
         pi = self.calculate_pi()
 
-        if is_training and move_count <= 2:
+        if temperature > 0:
             best_action = np.random.choice(len(pi), p=np.array(pi))
         else:
             best_action = pi.index(max(pi))
-
-        print("parent action", self.most_visited_child().parent_action)
 
         return best_action, pi
 
