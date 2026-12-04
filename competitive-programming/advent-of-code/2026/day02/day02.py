@@ -11,6 +11,7 @@ from pathlib import Path
 colors = "roygbv"
 cycle_length = len(colors)
 
+
 def calculate_program_distance(robot_program):
     total_distance = 0
     current_pos = 0
@@ -26,27 +27,66 @@ def calculate_program_distance(robot_program):
 
     return total_distance
 
-#print(calculate_program_distance("vbgyor"))
+
+# print(calculate_program_distance("vbgyor"))
 
 # PART 2
 
-input_program = "rybryb" #op: rrbbyy total:32
+input_program = "rybryb"  # op: rrbbyy total:32
+# input_program = "vrvbvg" #op: rvvvbg total:33
 
-#input_program = "vrvbvg" #op: rvvvbg total:33
 
 # greedy local search
 def arrange_furthest_distance(robot_program):
+    curr_pos = 0
+    curr_instr = robot_program[curr_pos]
 
-    temp = robot_program.copy()
-    rearranged = ""
-    for instr in robot_program:
-        temp.replace()
+    while curr_pos < len(robot_program) - 1:
+        print("curr instr", curr_instr, "current_pos", curr_pos)
+        distance_mapper = create_distance_mapper(curr_instr)
+        print(f"current program", robot_program)
+        for instr, distance in distance_mapper:
+            target_pos = robot_program.find(instr, curr_pos + 1)
+            if target_pos != -1:
+                print(
+                    f"target_pos {target_pos} target instr {robot_program[target_pos]}"
+                )
+                break
+
+        curr_pos += 1
+
+        robot_program = swap_positions(robot_program, curr_pos, target_pos)
+        print("swapped", robot_program)
+        curr_instr = robot_program[curr_pos]
+        print(
+            f"last curr_instr  {curr_instr} curr_pos {curr_pos} program: {robot_program}"
+        )
+
+    print(robot_program)
+    print(calculate_program_distance(robot_program))
 
 
+def create_distance_mapper(curr_instr):
+    distance_mapper = {}
+    for instr in colors:
+        distance = (colors.index(instr) - colors.index(curr_instr)) % cycle_length
+        if distance == 0:
+            distance = cycle_length
+        distance_mapper[instr] = distance
+
+    return sorted(distance_mapper.items(), key=lambda x: x[1], reverse=True)
+
+    # construct for each curr_instr its character order each time and use
 
 
+def swap_positions(text, pos1, pos2):
+    chars = list(text)
+    chars[pos1], chars[pos2] = chars[pos2], chars[pos1]
+    print(pos1, pos2, chars)
+    return "".join(chars)
+
+
+# print(create_distance_mapper("r"))
 
 
 arrange_furthest_distance(input_program)
-
-
