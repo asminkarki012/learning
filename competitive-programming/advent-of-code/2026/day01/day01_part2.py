@@ -2,7 +2,7 @@ from collections import Counter
 from math import prod
 from pathlib import Path
 
-input_path = Path(__file__).parent / "input_part2.txt"
+input_path = Path(__file__).parent / "input.txt"
 with open(input_path, "r") as file:
     container_ids = [int(line.strip()) for line in file if line.strip()]
 

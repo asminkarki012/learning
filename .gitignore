@@ -18,3 +18,5 @@ target/
 
 *.mp3
 *.apkg
+
+**/input.txt
