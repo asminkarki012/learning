@@ -33,15 +33,18 @@ def calculate_program_distance(robot_program):
 # PART 2
 
 input_program = "rybryb"  # op: rrbbyy total:32
-# input_program = "vrvbvg" #op: rvvvbg total:33
+#input_program = "vrvbvg"  # op: rvvvbg total:33
 
 
 # greedy local search
 def arrange_furthest_distance(robot_program):
+    # robot always start from r waypoint
     curr_pos = 0
-    curr_instr = robot_program[curr_pos]
+    curr_instr = "r"
 
     while curr_pos < len(robot_program) - 1:
+        print("*" * 50)
+        print(f"Loop {curr_pos}")
         print("curr instr", curr_instr, "current_pos", curr_pos)
         distance_mapper = create_distance_mapper(curr_instr)
         print(f"current program", robot_program)
@@ -51,13 +54,13 @@ def arrange_furthest_distance(robot_program):
                 print(
                     f"target_pos {target_pos} target instr {robot_program[target_pos]}"
                 )
+                target_instr = robot_program[target_pos]
                 break
-
-        curr_pos += 1
 
         robot_program = swap_positions(robot_program, curr_pos, target_pos)
         print("swapped", robot_program)
         curr_instr = robot_program[curr_pos]
+        curr_pos += 1
         print(
             f"last curr_instr  {curr_instr} curr_pos {curr_pos} program: {robot_program}"
         )
@@ -82,7 +85,6 @@ def create_distance_mapper(curr_instr):
 def swap_positions(text, pos1, pos2):
     chars = list(text)
     chars[pos1], chars[pos2] = chars[pos2], chars[pos1]
-    print(pos1, pos2, chars)
     return "".join(chars)
 
 
