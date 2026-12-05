@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import time
+
 from aoc_util import get_input
 
 """
@@ -18,10 +20,7 @@ def calculate_program_distance(robot_program):
 
     for instr in robot_program:
         target_pos = colors.index(instr)
-        distance = (target_pos - current_pos) % cycle_length
-        if distance == 0:
-            distance = cycle_length
-
+        distance = (target_pos - current_pos) % cycle_length or cycle_length
         total_distance += distance
         current_pos = target_pos
 
@@ -49,6 +48,7 @@ input_program = get_input(2026, 2)
 # greedy local search
 def arrange_furthest_distance(robot_program):
 
+    robot_program = list(robot_program)
     curr_pos = 0
     curr_instr = robot_program[curr_pos]
 
@@ -67,13 +67,17 @@ def arrange_furthest_distance(robot_program):
         robot_program = swap_positions(robot_program, curr_pos, target_pos)
         curr_instr = robot_program[curr_pos]
 
-    return calculate_program_distance(robot_program)
+    return calculate_program_distance("".join(robot_program))
 
 
 def best_waypoint(robot_program, curr_instr, curr_pos):
     best_distance_mapper = create_distance_mapper(curr_instr)
     for instr, distance in best_distance_mapper:
-        target_pos = robot_program.find(instr, curr_pos + 1)
+        try:
+            target_pos = robot_program.index(instr, curr_pos + 1)
+        except:
+            target_pos = -1
+
         if target_pos != -1:
             print(f"target_pos {target_pos} target instr {robot_program[target_pos]}")
             target_instr = robot_program[target_pos]
@@ -100,10 +104,19 @@ def create_distance_mapper(curr_instr):
     return result
 
 
-def swap_positions(text, pos1, pos2):
-    chars = list(text)
+def swap_positions(chars, pos1, pos2):
     chars[pos1], chars[pos2] = chars[pos2], chars[pos1]
-    return "".join(chars)
+    return chars
 
 
+start = time.perf_counter()
+
+# Your code here
 print(arrange_furthest_distance(input_program))
+
+end = time.perf_counter()
+
+elapsed = end - start
+
+print(f"Execution time: {elapsed:.6f} seconds")
+print(f"Execution time: {elapsed * 1000:.3f} ms")
