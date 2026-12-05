@@ -1,11 +1,8 @@
 from pathlib import Path
+from aoc_util import get_input
 
-# input_path = Path(__file__).parent / "input.txt"
-# with open(input_path, "r") as file:
-#     input_program = file.read().strip()
 
-# PART 1
-# input_program = "roygbv"  # 11
+# PART 1 input_program = "roygbv"  # 11
 # input_program = "vbgyor"
 
 colors = "roygbv"
@@ -32,41 +29,48 @@ def calculate_program_distance(robot_program):
 
 # PART 2
 
-input_program = "rybryb"  # op: rrbbyy total:32
-#input_program = "vrvbvg"  # op: rvvvbg total:33
+# input_program = "rybryb"  # op: rrbbyy total:32
+# input_program = "vrvbvg"  # op: rvvvbg total:33
+
+# input_program = "groovyyoyo" #op: 55
+# input_program = "roygbvroygbvroygbv" #op: 103
+
+
+input_program = get_input(2026, 2)
 
 
 # greedy local search
 def arrange_furthest_distance(robot_program):
-    # robot always start from r waypoint
+
     curr_pos = 0
-    curr_instr = "r"
+    curr_instr = robot_program[curr_pos]
+
+    # robot always start from r waypoint
+    if curr_instr != "r":
+        target_pos, _ = best_waypoint(robot_program, "r", curr_pos)
+        robot_program = swap_positions(robot_program, curr_pos, target_pos)
+        curr_instr = robot_program[curr_pos]
 
     while curr_pos < len(robot_program) - 1:
         print("*" * 50)
         print(f"Loop {curr_pos}")
         print("curr instr", curr_instr, "current_pos", curr_pos)
-        distance_mapper = create_distance_mapper(curr_instr)
-        print(f"current program", robot_program)
-        for instr, distance in distance_mapper:
-            target_pos = robot_program.find(instr, curr_pos + 1)
-            if target_pos != -1:
-                print(
-                    f"target_pos {target_pos} target instr {robot_program[target_pos]}"
-                )
-                target_instr = robot_program[target_pos]
-                break
-
-        robot_program = swap_positions(robot_program, curr_pos, target_pos)
-        print("swapped", robot_program)
-        curr_instr = robot_program[curr_pos]
+        target_pos, target_instr = best_waypoint(robot_program, curr_instr, curr_pos)
         curr_pos += 1
-        print(
-            f"last curr_instr  {curr_instr} curr_pos {curr_pos} program: {robot_program}"
-        )
+        robot_program = swap_positions(robot_program, curr_pos, target_pos)
+        curr_instr = robot_program[curr_pos]
 
-    print(robot_program)
-    print(calculate_program_distance(robot_program))
+    return robot_program, calculate_program_distance(robot_program)
+
+
+def best_waypoint(robot_program, curr_instr, curr_pos):
+    best_distance_mapper = create_distance_mapper(curr_instr)
+    for instr, distance in best_distance_mapper:
+        target_pos = robot_program.find(instr, curr_pos + 1)
+        if target_pos != -1:
+            print(f"target_pos {target_pos} target instr {robot_program[target_pos]}")
+            target_instr = robot_program[target_pos]
+            return target_pos, target_instr
 
 
 def create_distance_mapper(curr_instr):
@@ -79,8 +83,6 @@ def create_distance_mapper(curr_instr):
 
     return sorted(distance_mapper.items(), key=lambda x: x[1], reverse=True)
 
-    # construct for each curr_instr its character order each time and use
-
 
 def swap_positions(text, pos1, pos2):
     chars = list(text)
@@ -88,7 +90,4 @@ def swap_positions(text, pos1, pos2):
     return "".join(chars)
 
 
-# print(create_distance_mapper("r"))
-
-
-arrange_furthest_distance(input_program)
+print(arrange_furthest_distance(input_program))
