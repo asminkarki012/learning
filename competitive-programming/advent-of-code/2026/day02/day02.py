@@ -2,6 +2,9 @@ from pathlib import Path
 from aoc_util import get_input
 
 
+"""
+PART 1: CALCULATING ROBOT PROGRAM DISTANCE
+"""
 # PART 1 input_program = "roygbv"  # 11
 # input_program = "vbgyor"
 
@@ -26,6 +29,10 @@ def calculate_program_distance(robot_program):
 
 
 # print(calculate_program_distance("vbgyor"))
+#
+"""
+PART 2: REORDERING ROBOT PROGRAM FOR MAXIMUM DISTANCE
+"""
 
 # PART 2
 
