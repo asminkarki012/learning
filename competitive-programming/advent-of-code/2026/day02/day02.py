@@ -1,6 +1,6 @@
 from pathlib import Path
-from aoc_util import get_input
 
+from aoc_util import get_input
 
 """
 PART 1: CALCULATING ROBOT PROGRAM DISTANCE
@@ -37,7 +37,7 @@ PART 2: REORDERING ROBOT PROGRAM FOR MAXIMUM DISTANCE
 # PART 2
 
 # input_program = "rybryb"  # op: rrbbyy total:32
-# input_program = "vrvbvg"  # op: rvvvbg total:33
+#input_program = "vrvbvg"  # op: rvvvbg total:33
 
 # input_program = "groovyyoyo" #op: 55
 # input_program = "roygbvroygbvroygbv" #op: 103
@@ -67,7 +67,7 @@ def arrange_furthest_distance(robot_program):
         robot_program = swap_positions(robot_program, curr_pos, target_pos)
         curr_instr = robot_program[curr_pos]
 
-    return robot_program, calculate_program_distance(robot_program)
+    return calculate_program_distance(robot_program)
 
 
 def best_waypoint(robot_program, curr_instr, curr_pos):
@@ -80,15 +80,24 @@ def best_waypoint(robot_program, curr_instr, curr_pos):
             return target_pos, target_instr
 
 
+DISTANCE_MAPPER_CACHE = {}
+
+
 def create_distance_mapper(curr_instr):
+    if curr_instr in DISTANCE_MAPPER_CACHE:
+        return DISTANCE_MAPPER_CACHE[curr_instr]
+
     distance_mapper = {}
     for instr in colors:
-        distance = (colors.index(instr) - colors.index(curr_instr)) % cycle_length
-        if distance == 0:
-            distance = cycle_length
+        distance = (
+            colors.index(instr) - colors.index(curr_instr)
+        ) % cycle_length or cycle_length
+
         distance_mapper[instr] = distance
 
-    return sorted(distance_mapper.items(), key=lambda x: x[1], reverse=True)
+    result = sorted(distance_mapper.items(), key=lambda x: x[1], reverse=True)
+    DISTANCE_MAPPER_CACHE[curr_instr] = result
+    return result
 
 
 def swap_positions(text, pos1, pos2):
